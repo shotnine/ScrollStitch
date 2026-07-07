@@ -281,7 +281,6 @@ final class StitchWorkspace: ObservableObject {
             resultImage = image
             state = .success("Long screenshot is ready")
         } catch {
-            resultImage = nil
             state = .failure(error.localizedDescription)
         }
     }
