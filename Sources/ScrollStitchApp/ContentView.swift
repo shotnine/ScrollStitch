@@ -2,25 +2,29 @@ import PhotosUI
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var webSession = WebCaptureSession()
     @StateObject private var workspace = StitchWorkspace()
 
     var body: some View {
         TabView {
-            WebCaptureView(session: webSession)
+            RecordHomeView(workspace: workspace)
                 .tabItem {
-                    Label("Capture", systemImage: "safari")
+                    Label("Record", systemImage: "record.circle")
                 }
 
-            MediaStitchView(workspace: workspace)
+            ManualStitchView(workspace: workspace)
                 .tabItem {
-                    Label("Imports", systemImage: "photo.stack")
+                    Label("Manual", systemImage: "photo.stack")
+                }
+
+            SettingsView(workspace: workspace)
+                .tabItem {
+                    Label("Settings", systemImage: "slider.horizontal.3")
                 }
         }
     }
 }
 
-private struct MediaStitchView: View {
+private struct ManualStitchView: View {
     @ObservedObject var workspace: StitchWorkspace
     @State private var imageItems: [PhotosPickerItem] = []
     @State private var videoItem: PhotosPickerItem?
