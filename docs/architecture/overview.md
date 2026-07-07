@@ -7,17 +7,19 @@ ScrollStitch is split into a reusable stitching/export framework and a native iO
 - `ScrollStitchCore`: framework with page capture planning, video frame sampling policy, frame deduplication, stitch planning, image rendering, and PDF export.
 - `ScrollStitch`: SwiftUI app for recording import, manual screenshot import, review, saving, and sharing.
 - `ScrollStitchCoreTests`: iOS simulator unit tests for core behavior.
+- `ScrollStitchAppTests`: iOS simulator unit tests for app coordination behavior.
 
 ## Recording-First Pipeline
 
 1. The user records scrolling content with iOS Screen Recording.
 2. `RecordHomeView` imports the selected video from Photos.
-3. `VideoFrameExtractor` samples frames with AVFoundation using `VideoFrameSamplingPolicy`.
-4. `FrameDeduplicator` removes near-identical adjacent frames before stitching.
-5. `VerticalStitcher` compares adjacent frames, detects vertical overlaps, and returns a `StitchPlan`.
-6. `StitchPlan` stores the source frames, seam metadata, manual seam adjustments, and top/bottom crop bounds.
-7. The plan renders one long screenshot for preview and review.
-8. `StitchReviewView` lets the user crop the top/bottom, nudge seams, save the PNG to Photos, or share PNG/PDF.
+3. `StitchWorkspace` sends the request to `StitchProcessingPipeline` in a detached user-initiated task so frame extraction, deduplication, overlap matching, and rendering do not run on the main actor.
+4. `VideoFrameExtractor` samples frames with AVFoundation using `VideoFrameSamplingPolicy`; long recordings are sampled across the whole duration and include the final frame.
+5. `FrameDeduplicator` removes near-identical adjacent frames as frames are extracted, while preserving the final sampled frame.
+6. `VerticalStitcher` compares adjacent frames, detects vertical overlaps, and returns a `StitchPlan`.
+7. `StitchPlan` stores the kept source frames, seam metadata, manual seam adjustments, and top/bottom crop bounds.
+8. The plan renders one long screenshot for preview and review.
+9. `StitchReviewView` lets the user crop the top/bottom, nudge seams, save the PNG to Photos, or share PNG/PDF.
 
 ## Manual Screenshot Pipeline
 
@@ -28,7 +30,7 @@ ScrollStitch is split into a reusable stitching/export framework and a native iO
 
 ## Review And Export
 
-Review state lives in `StitchWorkspace`, which owns the selected media, current `StitchPlan`, rendered result image, crop values, seam adjustments, and processing state. Saving uses Photos APIs for PNG output. Sharing uses temporary files for PNG and `PDFLongImageExporter` for PDF output.
+Review state lives in `StitchWorkspace`, which owns the selected media, current `StitchPlan`, rendered result image, crop values, seam adjustments, and processing state. CPU-heavy processing lives behind an injectable `StitchProcessingOperation` so app coordination can be tested without exercising AVFoundation. Saving uses Photos APIs for PNG output. Sharing uses temporary files for PNG and `PDFLongImageExporter` for PDF output.
 
 ## iOS Boundary
 

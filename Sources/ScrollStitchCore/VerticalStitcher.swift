@@ -45,18 +45,15 @@ public struct VerticalStitcher {
             return StitchResult(image: try plan.render(), plan: plan)
         }
 
-        var seams: [StitchSeam] = []
-        var stitched = images[0]
-
-        for (index, next) in images.dropFirst().enumerated() {
+        let seams = try images.dropLast().enumerated().map { index, current in
+            let next = images[index + 1]
             let pairIndex = index
-            let overlap = try bestOverlap(between: stitched, and: next, pairIndex: pairIndex)
-            seams.append(StitchSeam(pairIndex: pairIndex, overlapHeight: overlap))
-            stitched = try render(stitched, followedBy: next, overlap: overlap)
+            let overlap = try bestOverlap(between: current, and: next, pairIndex: pairIndex)
+            return StitchSeam(pairIndex: pairIndex, overlapHeight: overlap)
         }
 
         let plan = StitchPlan(sourceImages: images, seams: seams)
-        return StitchResult(image: stitched, plan: plan)
+        return StitchResult(image: try plan.render(), plan: plan)
     }
 
     private func bestOverlap(between topImage: UIImage, and bottomImage: UIImage, pairIndex: Int) throws -> Int {
@@ -90,25 +87,6 @@ public struct VerticalStitcher {
         return bestHeight
     }
 
-    private func render(_ top: UIImage, followedBy bottom: UIImage, overlap: Int) throws -> UIImage {
-        let width = max(top.size.width, bottom.size.width)
-        let height = top.size.height + bottom.size.height - CGFloat(overlap)
-        let size = CGSize(width: width, height: height)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = top.scale
-        format.opaque = true
-
-        let renderer = UIGraphicsImageRenderer(size: size, format: format)
-        return renderer.image { _ in
-            top.draw(in: CGRect(origin: .zero, size: top.size))
-            bottom.draw(in: CGRect(
-                x: 0,
-                y: top.size.height - CGFloat(overlap),
-                width: bottom.size.width,
-                height: bottom.size.height
-            ))
-        }
-    }
 }
 
 private struct ImageRaster {

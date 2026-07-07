@@ -14,18 +14,32 @@ public struct VideoFrameSamplingPolicy {
             return [0]
         }
 
-        var times: [TimeInterval] = []
-        var current: TimeInterval = 0
+        let finalTime = roundToMilliseconds(duration)
+        var regularTimes = stride(from: 0, through: duration, by: interval)
+            .map(roundToMilliseconds)
 
-        while current <= duration, times.count < maximumFrameCount {
-            times.append(round(current * 1000) / 1000)
-            current += interval
+        if regularTimes.last != finalTime {
+            regularTimes.append(finalTime)
         }
 
-        if times.isEmpty {
+        guard regularTimes.count > maximumFrameCount else {
+            return regularTimes
+        }
+
+        guard maximumFrameCount > 1 else {
             return [0]
         }
 
+        let distributedInterval = duration / TimeInterval(maximumFrameCount - 1)
+        var times = (0..<maximumFrameCount).map { index in
+            roundToMilliseconds(TimeInterval(index) * distributedInterval)
+        }
+        times[times.count - 1] = finalTime
+
         return times
+    }
+
+    private func roundToMilliseconds(_ time: TimeInterval) -> TimeInterval {
+        round(time * 1000) / 1000
     }
 }

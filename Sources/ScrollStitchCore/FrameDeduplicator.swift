@@ -21,8 +21,7 @@ public struct FrameDeduplicator {
                 continue
             }
 
-            let score = try meanDifference(previous, image)
-            if score > threshold {
+            if try shouldKeep(image, after: previous) {
                 kept.append(image)
             }
         }
@@ -32,6 +31,10 @@ public struct FrameDeduplicator {
         }
 
         return kept
+    }
+
+    public func shouldKeep(_ image: UIImage, after previous: UIImage) throws -> Bool {
+        try meanDifference(previous, image) > threshold
     }
 
     private func meanDifference(_ left: UIImage, _ right: UIImage) throws -> Double {

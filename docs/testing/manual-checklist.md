@@ -10,6 +10,7 @@
 - Nudge one seam.
 - Save PNG to Photos.
 - Share PDF through the system share sheet.
+- Repeat with a recording longer than 30 seconds and confirm the final visible row from the recording appears in the stitched result.
 
 ## Simulator
 
@@ -23,6 +24,7 @@
 
 - App installs on iPhone 17 Pro Max with a personal Apple Developer team.
 - A scrolling screen recording can be selected from Photos and processed.
+- A longer recording remains responsive while processing and includes the end of the recording in the output.
 - Review opens after generation and shows the long-image preview.
 - Photo permission prompt appears when saving.
 - Two or more overlapping screenshots stitch into one long image.

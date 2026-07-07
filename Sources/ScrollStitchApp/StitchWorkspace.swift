@@ -102,9 +102,12 @@ final class StitchWorkspace: ObservableObject {
     @Published var frameInterval: Double = 0.45
     @Published var maximumFrameCount: Double = 60
     @Published var deduplicationThreshold: Double = 3
-    @Published var scrollIndicatorCleanupWidth: Double = 0
 
-    private let videoFrameExtractor = VideoFrameExtractor()
+    private let processingOperation: StitchProcessingOperation
+
+    init(processingOperation: @escaping StitchProcessingOperation = StitchProcessingPipeline.process) {
+        self.processingOperation = processingOperation
+    }
 
     var canStitch: Bool {
         switch mode {
@@ -178,44 +181,39 @@ final class StitchWorkspace: ObservableObject {
         state = .stitching
 
         do {
-            let sourceImages: [UIImage]
+            let source: StitchProcessingRequest.Source
             switch mode {
             case .screenshots:
-                sourceImages = selectedImages
+                source = .screenshots(selectedImages)
             case .recording:
                 guard let selectedVideoURL else {
                     state = .failure("Choose a screen recording first")
                     return
                 }
-                let policy = VideoFrameSamplingPolicy(
-                    interval: frameInterval,
-                    maximumFrameCount: Int(maximumFrameCount)
-                )
-                sourceImages = try await videoFrameExtractor.extractFrames(from: selectedVideoURL, policy: policy)
+                source = .recording(selectedVideoURL)
             }
 
-            let cleanedImages: [UIImage]
-            sourceFrameCount = sourceImages.count
-            if mode == .recording {
-                let deduplicator = FrameDeduplicator(threshold: deduplicationThreshold)
-                cleanedImages = try deduplicator.deduplicate(sourceImages)
-                keptFrameCount = cleanedImages.count
-            } else {
-                cleanedImages = sourceImages
-                keptFrameCount = sourceImages.count
-            }
-
-            let stitcher = VerticalStitcher(
-                minimumOverlap: Int(minimumOverlap),
-                maximumOverlap: Int(maximumOverlap),
+            let request = StitchProcessingRequest(
+                source: source,
+                minimumOverlap: minimumOverlap,
+                maximumOverlap: maximumOverlap,
                 mismatchThreshold: mismatchThreshold,
-                sampleStride: 3
+                frameInterval: frameInterval,
+                maximumFrameCount: maximumFrameCount,
+                deduplicationThreshold: deduplicationThreshold
             )
-            let result = try stitcher.stitchWithPlan(cleanedImages)
-            stitchPlan = result.plan
-            topCrop = Double(result.plan.topCrop)
-            bottomCrop = Double(result.plan.bottomCrop)
-            resultImage = result.image
+
+            let operation = processingOperation
+            let output = try await Task.detached(priority: .userInitiated) {
+                try await operation(request)
+            }.value
+
+            stitchPlan = output.stitchPlan
+            sourceFrameCount = output.sourceFrameCount
+            keptFrameCount = output.keptFrameCount
+            topCrop = Double(output.stitchPlan.topCrop)
+            bottomCrop = Double(output.stitchPlan.bottomCrop)
+            resultImage = output.resultImage
             state = .success("Long screenshot is ready")
         } catch {
             state = .failure(error.localizedDescription)

@@ -67,13 +67,28 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.ronnycao.ScrollStitchCoreTests
         GENERATE_INFOPLIST_FILE: YES
 
+  ScrollStitchAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/ScrollStitchAppTests
+    dependencies:
+      - target: ScrollStitch
+      - target: ScrollStitchCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ronnycao.ScrollStitchAppTests
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   ScrollStitch:
     build:
       targets:
         ScrollStitch: all
         ScrollStitchCoreTests: [test]
+        ScrollStitchAppTests: [test]
     test:
       targets:
         - ScrollStitchCoreTests
+        - ScrollStitchAppTests
       gatherCoverageData: true
