@@ -23,7 +23,7 @@ struct RecordHomeView: View {
                 bottomBar
             }
             .navigationDestination(isPresented: $isShowingReview) {
-                RecordReviewFallbackView(workspace: workspace)
+                StitchReviewView(workspace: workspace)
             }
             .onChange(of: videoItem) { _, newValue in
                 Task {
@@ -100,30 +100,6 @@ struct RecordHomeView: View {
         .disabled(workspace.selectedVideoURL == nil || workspace.state.isBusy)
         .padding()
         .background(.bar)
-    }
-}
-
-private struct RecordReviewFallbackView: View {
-    @ObservedObject var workspace: StitchWorkspace
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let image = workspace.resultImage {
-                    ResultPreview(image: image)
-                } else {
-                    ContentUnavailableView(
-                        "No Long Screenshot Yet",
-                        systemImage: "rectangle.stack",
-                        description: Text("Generate a long screenshot to preview it here.")
-                    )
-                    .frame(minHeight: 260)
-                }
-            }
-            .padding()
-        }
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle("Review")
     }
 }
 
