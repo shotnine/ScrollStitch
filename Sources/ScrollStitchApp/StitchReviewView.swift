@@ -1,19 +1,16 @@
 import SwiftUI
 
 struct StitchReviewView: View {
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ObservedObject var workspace: StitchWorkspace
     @State private var shareFile: ShareFile?
     @State private var selectedSeamIndex = 0
 
     var body: some View {
-        VStack(spacing: 0) {
-            reviewContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding()
-
-            tools
-        }
-        .background(Color(.systemGroupedBackground))
+        reviewContent
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding()
+            .background(Color(.systemGroupedBackground))
         .navigationTitle("Review")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -27,6 +24,9 @@ struct StitchReviewView: View {
         .sheet(item: $shareFile) { file in
             ShareSheet(items: [file.url])
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            tools
+        }
         .onAppear {
             clampSelectedSeamIndex(to: workspace.stitchPlan?.seams.count ?? 0)
         }
@@ -38,26 +38,38 @@ struct StitchReviewView: View {
     @ViewBuilder
     private var reviewContent: some View {
         if let image = workspace.resultImage {
-            ResultPreview(image: image)
+            ResultPreview(image: image, minHeight: previewMinHeight)
         } else {
             ContentUnavailableView(
                 "No Result",
                 systemImage: "doc.viewfinder",
                 description: Text("Generate a long screenshot to review it here.")
             )
-            .frame(minHeight: 260)
+            .frame(minHeight: previewMinHeight)
         }
     }
 
     private var tools: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            cropControls
-            seamControls
-            exportControls
+        ScrollView(.vertical, showsIndicators: true) {
+            VStack(alignment: .leading, spacing: 12) {
+                cropControls
+                seamControls
+                exportControls
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding()
+        .frame(maxHeight: toolsMaxHeight)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.bar)
+    }
+
+    private var previewMinHeight: CGFloat {
+        verticalSizeClass == .compact ? 120 : 260
+    }
+
+    private var toolsMaxHeight: CGFloat {
+        verticalSizeClass == .compact ? 180 : 320
     }
 
     private var cropControls: some View {

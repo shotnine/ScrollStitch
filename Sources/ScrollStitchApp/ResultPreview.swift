@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ResultPreview: View {
     let image: UIImage
+    var minHeight: CGFloat = 420
 
     var body: some View {
         GeometryReader { proxy in
@@ -18,6 +19,6 @@ struct ResultPreview: View {
                     }
             }
         }
-        .frame(minHeight: 420)
+        .frame(minHeight: minHeight)
     }
 }
