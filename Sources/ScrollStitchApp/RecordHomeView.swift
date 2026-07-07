@@ -25,9 +25,6 @@ struct RecordHomeView: View {
             .navigationDestination(isPresented: $isShowingReview) {
                 RecordReviewFallbackView(workspace: workspace)
             }
-            .onAppear {
-                workspace.mode = .recording
-            }
             .onChange(of: videoItem) { _, newValue in
                 Task {
                     workspace.mode = .recording
@@ -91,13 +88,16 @@ struct RecordHomeView: View {
 
     private var bottomBar: some View {
         Button {
-            Task { await workspace.stitch() }
+            Task {
+                workspace.mode = .recording
+                await workspace.stitch()
+            }
         } label: {
             Label("Generate Long Screenshot", systemImage: "wand.and.stars")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
-        .disabled(!workspace.canStitch || workspace.state.isBusy)
+        .disabled(workspace.selectedVideoURL == nil || workspace.state.isBusy)
         .padding()
         .background(.bar)
     }

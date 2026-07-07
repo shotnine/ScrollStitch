@@ -68,6 +68,9 @@ private struct ManualStitchView: View {
             .onChange(of: videoItem) { _, newValue in
                 Task { await workspace.loadVideo(from: newValue) }
             }
+            .onAppear {
+                workspace.mode = .screenshots
+            }
         }
     }
 
