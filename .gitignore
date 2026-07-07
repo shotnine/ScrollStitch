@@ -1,6 +1,7 @@
 .DS_Store
 .build/
 DerivedData/
+.worktrees/
 *.xcuserdata/
 *.xcuserstate
 *.moved-aside
