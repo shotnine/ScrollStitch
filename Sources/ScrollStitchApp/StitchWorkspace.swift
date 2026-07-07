@@ -89,6 +89,11 @@ final class StitchWorkspace: ObservableObject {
     @Published var selectedVideoURL: URL?
     @Published var selectedVideoName: String?
     @Published var resultImage: UIImage?
+    @Published var stitchPlan: StitchPlan?
+    @Published var sourceFrameCount = 0
+    @Published var keptFrameCount = 0
+    @Published var topCrop: Double = 0
+    @Published var bottomCrop: Double = 0
     @Published var state: ProcessingState = .idle
 
     @Published var minimumOverlap: Double = 16
@@ -96,6 +101,8 @@ final class StitchWorkspace: ObservableObject {
     @Published var mismatchThreshold: Double = 10
     @Published var frameInterval: Double = 0.45
     @Published var maximumFrameCount: Double = 60
+    @Published var deduplicationThreshold: Double = 3
+    @Published var scrollIndicatorCleanupWidth: Double = 0
 
     private let videoFrameExtractor = VideoFrameExtractor()
 
@@ -109,12 +116,15 @@ final class StitchWorkspace: ObservableObject {
     }
 
     func loadImages(from items: [PhotosPickerItem]) async {
+        resetStitchResult()
+
         guard !items.isEmpty else {
             selectedImages = []
             state = .idle
             return
         }
 
+        selectedImages = []
         state = .loading("Loading \(items.count) screenshots...")
 
         do {
@@ -127,7 +137,6 @@ final class StitchWorkspace: ObservableObject {
             }
 
             selectedImages = images
-            resultImage = nil
             state = images.count >= 2
                 ? .success("Loaded \(images.count) screenshots")
                 : .failure("Choose at least two screenshots")
@@ -137,6 +146,8 @@ final class StitchWorkspace: ObservableObject {
     }
 
     func loadVideo(from item: PhotosPickerItem?) async {
+        resetStitchResult()
+
         guard let item else {
             selectedVideoURL = nil
             selectedVideoName = nil
@@ -144,6 +155,8 @@ final class StitchWorkspace: ObservableObject {
             return
         }
 
+        selectedVideoURL = nil
+        selectedVideoName = nil
         state = .loading("Loading recording...")
 
         do {
@@ -154,7 +167,6 @@ final class StitchWorkspace: ObservableObject {
 
             selectedVideoURL = movie.url
             selectedVideoName = movie.url.lastPathComponent
-            resultImage = nil
             state = .success("Recording ready")
         } catch {
             state = .failure(error.localizedDescription)
@@ -162,6 +174,7 @@ final class StitchWorkspace: ObservableObject {
     }
 
     func stitch() async {
+        resetStitchResult()
         state = .stitching
 
         do {
@@ -181,17 +194,50 @@ final class StitchWorkspace: ObservableObject {
                 sourceImages = try await videoFrameExtractor.extractFrames(from: selectedVideoURL, policy: policy)
             }
 
+            let cleanedImages: [UIImage]
+            sourceFrameCount = sourceImages.count
+            if mode == .recording {
+                let deduplicator = FrameDeduplicator(threshold: deduplicationThreshold)
+                cleanedImages = try deduplicator.deduplicate(sourceImages)
+                keptFrameCount = cleanedImages.count
+            } else {
+                cleanedImages = sourceImages
+                keptFrameCount = sourceImages.count
+            }
+
             let stitcher = VerticalStitcher(
                 minimumOverlap: Int(minimumOverlap),
                 maximumOverlap: Int(maximumOverlap),
                 mismatchThreshold: mismatchThreshold,
                 sampleStride: 3
             )
-            resultImage = try stitcher.stitch(sourceImages)
+            let result = try stitcher.stitchWithPlan(cleanedImages)
+            stitchPlan = result.plan
+            topCrop = Double(result.plan.topCrop)
+            bottomCrop = Double(result.plan.bottomCrop)
+            resultImage = result.image
             state = .success("Long screenshot is ready")
         } catch {
             state = .failure(error.localizedDescription)
         }
+    }
+
+    func updateCrop(top: Double, bottom: Double) {
+        guard var plan = stitchPlan else { return }
+
+        plan.topCrop = CGFloat(max(0, top))
+        plan.bottomCrop = CGFloat(max(0, bottom))
+        apply(plan)
+    }
+
+    func adjustSeam(pairIndex: Int, delta: Int) {
+        guard var plan = stitchPlan,
+              let index = plan.seams.firstIndex(where: { $0.pairIndex == pairIndex }) else {
+            return
+        }
+
+        plan.seams[index].manualAdjustment += delta
+        apply(plan)
     }
 
     func saveResult() async {
@@ -224,6 +270,29 @@ final class StitchWorkspace: ObservableObject {
             state = .failure(error.localizedDescription)
             return nil
         }
+    }
+
+    private func apply(_ plan: StitchPlan) {
+        do {
+            let image = try plan.render()
+            stitchPlan = plan
+            topCrop = Double(plan.topCrop)
+            bottomCrop = Double(plan.bottomCrop)
+            resultImage = image
+            state = .success("Long screenshot is ready")
+        } catch {
+            resultImage = nil
+            state = .failure(error.localizedDescription)
+        }
+    }
+
+    private func resetStitchResult() {
+        resultImage = nil
+        stitchPlan = nil
+        sourceFrameCount = 0
+        keptFrameCount = 0
+        topCrop = 0
+        bottomCrop = 0
     }
 }
 
