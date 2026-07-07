@@ -26,21 +26,31 @@ public struct VerticalStitcher {
     }
 
     public func stitch(_ images: [UIImage]) throws -> UIImage {
-        guard var stitched = images.first else {
+        try stitchWithPlan(images).image
+    }
+
+    public func stitchWithPlan(_ images: [UIImage]) throws -> StitchResult {
+        guard images.first != nil else {
             throw StitchingError.emptyInput
         }
 
         guard images.count > 1 else {
-            return stitched
+            let plan = StitchPlan(sourceImages: images, seams: [])
+            return StitchResult(image: try plan.render(), plan: plan)
         }
+
+        var seams: [StitchSeam] = []
+        var stitched = images[0]
 
         for (index, next) in images.dropFirst().enumerated() {
             let pairIndex = index
             let overlap = try bestOverlap(between: stitched, and: next, pairIndex: pairIndex)
+            seams.append(StitchSeam(pairIndex: pairIndex, overlapHeight: overlap))
             stitched = try render(stitched, followedBy: next, overlap: overlap)
         }
 
-        return stitched
+        let plan = StitchPlan(sourceImages: images, seams: seams)
+        return StitchResult(image: stitched, plan: plan)
     }
 
     private func bestOverlap(between topImage: UIImage, and bottomImage: UIImage, pairIndex: Int) throws -> Int {
