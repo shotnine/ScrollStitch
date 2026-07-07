@@ -1,37 +1,38 @@
 # ScrollStitch
 
-ScrollStitch is an open-source iOS app for capturing a full web page as one long screenshot on iPhone.
+ScrollStitch is an open-source iPhone app for turning a scrolling screen recording into a long screenshot.
 
-The primary workflow is an in-app browser: enter a URL, let the page load, tap Capture, and the app automatically scrolls the page, captures each viewport, crops duplicated rows, and renders one long PNG.
+Primary workflow:
 
-The app also keeps two local fallback workflows:
+1. Use iOS Screen Recording while scrolling the target page.
+2. Choose the recording in ScrollStitch.
+3. Let ScrollStitch extract useful frames, remove duplicates, match overlaps, and render one long screenshot.
+4. Review, crop, adjust seams, then save or export PNG/PDF.
 
-- Import several overlapping screenshots from Photos and stitch them automatically.
-- Import a system screen recording, extract scrolling frames, then stitch the useful frames into one long image.
+The app also keeps a local manual workflow for importing several overlapping screenshots from Photos and stitching them automatically.
 
 The app is built with SwiftUI, WebKit, PhotosUI, AVFoundation, Photos, and UIKit/CoreGraphics. Capture and media processing run locally, and the project is intended to be deployable with a personal Apple Developer team from Xcode.
 
 ## Features
 
 - Native SwiftUI interface for iPhone.
-- In-app `WKWebView` browser for URL-based long screenshots.
-- Automatic page scrolling and viewport capture.
-- Duplicate-safe final viewport cropping for long pages.
-- Screenshot picker for importing overlapping screenshots in order.
 - Screen-recording import for scrolling captures from any app that the user records with iOS Screen Recording.
-- Vertical overlap detection and duplicate-region removal.
-- Adjustable overlap, match tolerance, frame interval, and frame count settings.
-- Long-image preview, Photos save, and system share export.
+- Useful-frame extraction and duplicate-frame removal.
+- Vertical overlap detection, seam planning, and duplicate-region removal.
+- Review tools for top and bottom crop plus seam adjustment.
+- Screenshot picker for importing overlapping screenshots in order.
+- Adjustable overlap, match tolerance, frame interval, frame count, and duplicate threshold settings.
+- Long-image preview, Photos save, PNG share, and PDF export.
 - Local-only media processing.
 
 ## iOS Capture Boundary
 
-iOS public APIs allow ScrollStitch to programmatically scroll and capture content it owns, such as the page loaded inside its own `WKWebView`. iOS does not allow a third-party App Store app to silently control scrolling or capture pixels from other apps.
+ScrollStitch stays inside public iOS APIs. It does not auto-scroll, control, or silently capture pixels from other apps.
 
-For content outside ScrollStitch, use one of the fallback workflows:
+For content outside ScrollStitch, use one of these App Store-safe workflows:
 
-1. Take multiple screenshots and import them.
-2. Use iOS Screen Recording while scrolling the target content, stop recording, then import the video from Photos.
+1. Use iOS Screen Recording while scrolling the target content, stop recording, then import the video from Photos.
+2. Take multiple screenshots and import them manually.
 
 This keeps the implementation App Store-safe and deployable without private APIs.
 
@@ -82,4 +83,4 @@ The generated files land in `DemoMedia/`.
 
 ## Privacy
 
-ScrollStitch loads the URL you enter in its in-app browser and processes generated screenshots on device. Imported screenshots and videos are only read when explicitly selected.
+ScrollStitch processes imported screenshots and videos on device. Media is only read when explicitly selected.

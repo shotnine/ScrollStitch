@@ -1,25 +1,33 @@
 # Manual Testing Checklist
 
+## Recording Flow
+
+- Record a long webpage with iOS Screen Recording.
+- Import the recording from the Record tab.
+- Generate a long screenshot.
+- Open Review.
+- Adjust top and bottom crop.
+- Nudge one seam.
+- Save PNG to Photos.
+- Share PDF through the system share sheet.
+
 ## Simulator
 
 - App launches full-screen on iPhone 17 Pro Max simulator.
-- Capture tab appears by default with a URL field, web page, and Capture button.
-- Default Apple iPhone page loads in the in-app browser.
-- Capture scrolls the loaded page and enables Preview, Save, and Share.
-- Preview opens a long-image result sheet.
-- Imports tab opens the fallback screenshot and recording stitcher.
-- Imports settings sheet opens and dismisses.
-- Imports Stitch button is disabled before media is selected.
+- Record tab appears by default with recording guidance and a Choose Recording button.
+- Generate Long Screenshot is disabled before a recording is selected.
+- Manual tab opens the screenshot stitching fallback.
+- Settings tab shows stitching and recording frame controls.
 
 ## Device
 
 - App installs on iPhone 17 Pro Max with a personal Apple Developer team.
-- A URL can be loaded in the in-app browser.
-- Capture completes on a loaded web page and produces a long-image preview.
+- A scrolling screen recording can be selected from Photos and processed.
+- Review opens after generation and shows the long-image preview.
 - Photo permission prompt appears when saving.
 - Two or more overlapping screenshots stitch into one long image.
-- A short screen recording can be selected from Photos and processed.
 - Share sheet exports a PNG.
+- Share sheet exports a PDF.
 
 ## Demo Media
 

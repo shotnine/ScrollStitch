@@ -46,6 +46,13 @@ struct SettingsView: View {
                         step: 1,
                         unit: ""
                     )
+                    SliderRow(
+                        title: "Duplicate threshold",
+                        value: $workspace.deduplicationThreshold,
+                        range: 0...20,
+                        step: 1,
+                        unit: ""
+                    )
                 }
             }
             .navigationTitle("Settings")

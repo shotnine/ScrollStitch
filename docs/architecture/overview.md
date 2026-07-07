@@ -1,37 +1,38 @@
 # Architecture Overview
 
-ScrollStitch is split into a reusable capture/stitching framework and a native iOS app shell.
+ScrollStitch is split into a reusable stitching/export framework and a native iOS app shell. The app is recording-first: users make an iOS Screen Recording while scrolling, import the saved video, review the stitched result, and export PNG or PDF.
 
 ## Targets
 
-- `ScrollStitchCore`: framework with page capture planning, image stitching, and video frame sampling policy.
-- `ScrollStitch`: SwiftUI app for in-app web capture, importing media, previewing output, saving, and sharing.
+- `ScrollStitchCore`: framework with page capture planning, video frame sampling policy, frame deduplication, stitch planning, image rendering, and PDF export.
+- `ScrollStitch`: SwiftUI app for recording import, manual screenshot import, review, saving, and sharing.
 - `ScrollStitchCoreTests`: iOS simulator unit tests for core behavior.
 
-## Web Capture Pipeline
+## Recording-First Pipeline
 
-1. Load a URL in the app-owned `WKWebView`.
-2. Resolve the page height from WebKit and the DOM.
-3. Build a `PageCapturePlan` from page height and viewport height.
-4. Scroll the web view to each planned offset.
-5. Capture each visible viewport with `WKWebView.takeSnapshot`.
-6. Crop the final viewport to avoid duplicated bottom rows.
-7. Render one long PNG and restore the original scroll position.
+1. The user records scrolling content with iOS Screen Recording.
+2. `RecordHomeView` imports the selected video from Photos.
+3. `VideoFrameExtractor` samples frames with AVFoundation using `VideoFrameSamplingPolicy`.
+4. `FrameDeduplicator` removes near-identical adjacent frames before stitching.
+5. `VerticalStitcher` compares adjacent frames, detects vertical overlaps, and returns a `StitchPlan`.
+6. `StitchPlan` stores the source frames, seam metadata, manual seam adjustments, and top/bottom crop bounds.
+7. The plan renders one long screenshot for preview and review.
+8. `StitchReviewView` lets the user crop the top/bottom, nudge seams, save the PNG to Photos, or share PNG/PDF.
 
-This workflow supports automatic scrolling for pages opened inside ScrollStitch.
+## Manual Screenshot Pipeline
 
-## Media Stitching Pipeline
+1. The user imports overlapping screenshots from Photos in top-to-bottom order.
+2. The app normalizes image orientation.
+3. `VerticalStitcher` searches for the best vertical overlap between adjacent images.
+4. `StitchPlan` renders the long screenshot and supports the same review/export path as recordings.
 
-1. Import screenshots from Photos or extract frames from a selected screen recording.
-2. Normalize image orientation.
-3. For each adjacent pair, rasterize images into comparable RGBA buffers.
-4. Search for the best vertical overlap between the current stitched image bottom and the next image top.
-5. Render the next image starting above its duplicated overlap.
-6. Save or share the final PNG.
+## Review And Export
+
+Review state lives in `StitchWorkspace`, which owns the selected media, current `StitchPlan`, rendered result image, crop values, seam adjustments, and processing state. Saving uses Photos APIs for PNG output. Sharing uses temporary files for PNG and `PDFLongImageExporter` for PDF output.
 
 ## iOS Boundary
 
-The app does not use private APIs or background capture. Public iOS APIs do not let one app programmatically scroll and capture another app. For external apps, users can still record scrolling content with iOS Screen Recording, then import the saved video. `VideoFrameExtractor` samples frames with AVFoundation and sends the frames through the same stitching pipeline as screenshots.
+The app does not use private APIs, background capture, or accessibility-style app control. Public iOS APIs do not let one App Store app programmatically scroll or capture another app. Users control scrolling themselves through iOS Screen Recording or manual screenshots, then explicitly import the media into ScrollStitch.
 
 ## Design Principles
 
