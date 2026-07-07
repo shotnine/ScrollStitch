@@ -3,29 +3,48 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var workspace = StitchWorkspace()
+    @AppStorage(AppLanguage.storageKey) private var storedLanguageRawValue = AppLanguage.defaultLanguage.rawValue
+
+    private var language: AppLanguage {
+        AppLanguage(storedValue: storedLanguageRawValue)
+    }
+
+    private var languageBinding: Binding<AppLanguage> {
+        Binding(
+            get: { language },
+            set: { storedLanguageRawValue = $0.rawValue }
+        )
+    }
+
+    private var strings: AppStrings {
+        AppStrings(language: language)
+    }
 
     var body: some View {
         TabView {
-            RecordHomeView(workspace: workspace)
+            RecordHomeView(workspace: workspace, strings: strings)
                 .tabItem {
-                    Label("Record", systemImage: "record.circle")
+                    Label(strings.recordTabTitle, systemImage: "record.circle")
                 }
 
-            ManualStitchView(workspace: workspace)
+            ManualStitchView(workspace: workspace, strings: strings, language: languageBinding)
                 .tabItem {
-                    Label("Manual", systemImage: "photo.stack")
+                    Label(strings.manualTabTitle, systemImage: "photo.stack")
                 }
 
-            SettingsView(workspace: workspace)
+            SettingsView(workspace: workspace, strings: strings, language: languageBinding)
                 .tabItem {
-                    Label("Settings", systemImage: "slider.horizontal.3")
+                    Label(strings.settingsTabTitle, systemImage: "slider.horizontal.3")
                 }
         }
+        .environment(\.locale, Locale(identifier: language.rawValue))
     }
 }
 
 private struct ManualStitchView: View {
     @ObservedObject var workspace: StitchWorkspace
+    let strings: AppStrings
+    @Binding var language: AppLanguage
     @State private var imageItems: [PhotosPickerItem] = []
     @State private var videoItem: PhotosPickerItem?
     @State private var isShowingSettings = false
@@ -42,7 +61,7 @@ private struct ManualStitchView: View {
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("ScrollStitch")
+            .navigationTitle(strings.appTitle)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -50,14 +69,14 @@ private struct ManualStitchView: View {
                     } label: {
                         Image(systemName: "slider.horizontal.3")
                     }
-                    .accessibilityLabel("Settings")
+                    .accessibilityLabel(strings.settingsTabTitle)
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 actionBar
             }
             .sheet(isPresented: $isShowingSettings) {
-                SettingsView(workspace: workspace)
+                SettingsView(workspace: workspace, strings: strings, language: $language)
             }
             .sheet(item: $shareFile) { file in
                 ShareSheet(items: [file.url])
@@ -75,35 +94,35 @@ private struct ManualStitchView: View {
     }
 
     private var modePicker: some View {
-        Picker("Source", selection: $workspace.mode) {
+        Picker(strings.sourcePickerTitle, selection: $workspace.mode) {
             ForEach(StitchWorkspace.ImportMode.allCases) { mode in
-                Text(mode.title).tag(mode)
+                Text(strings.importModeTitle(mode)).tag(mode)
             }
         }
         .pickerStyle(.segmented)
-        .accessibilityLabel("Source mode")
+        .accessibilityLabel(strings.sourceModeAccessibilityLabel)
     }
 
     private var importPanel: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label(workspace.mode.importTitle, systemImage: workspace.mode.symbolName)
+            Label(strings.importTitle(for: workspace.mode), systemImage: workspace.mode.symbolName)
                 .font(.headline)
 
-            Text(workspace.mode.importSubtitle)
+            Text(strings.importSubtitle(for: workspace.mode))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
             if workspace.mode == .screenshots {
                 PhotosPicker(selection: $imageItems, maxSelectionCount: 24, matching: .images) {
-                    Label("Choose Screenshots", systemImage: "photo.on.rectangle.angled")
+                    Label(strings.chooseScreenshotsButton, systemImage: "photo.on.rectangle.angled")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
 
-                SelectedImageStrip(images: workspace.selectedImages)
+                SelectedImageStrip(images: workspace.selectedImages, strings: strings)
             } else {
                 PhotosPicker(selection: $videoItem, matching: .videos) {
-                    Label("Choose Screen Recording", systemImage: "record.circle")
+                    Label(strings.chooseScreenRecordingButton, systemImage: "record.circle")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -116,9 +135,9 @@ private struct ManualStitchView: View {
             }
 
             if workspace.state.isBusy {
-                ProgressView(workspace.state.message)
+                ProgressView(strings.processingMessage(workspace.state))
             } else {
-                Label(workspace.state.message, systemImage: workspace.state.symbolName)
+                Label(strings.processingMessage(workspace.state), systemImage: workspace.state.symbolName)
                     .font(.footnote)
                     .foregroundStyle(workspace.state.tint)
             }
@@ -130,16 +149,16 @@ private struct ManualStitchView: View {
 
     private var previewPanel: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("Preview", systemImage: "doc.viewfinder")
+            Label(strings.previewTitle, systemImage: "doc.viewfinder")
                 .font(.headline)
 
             if let resultImage = workspace.resultImage {
                 ResultPreview(image: resultImage)
             } else {
                 ContentUnavailableView(
-                    "No Long Screenshot Yet",
+                    strings.noLongScreenshotTitle,
                     systemImage: "rectangle.stack",
-                    description: Text("Import screenshots or a scrolling screen recording, then tap Stitch.")
+                    description: Text(strings.noLongScreenshotDescription)
                 )
                 .frame(minHeight: 260)
             }
@@ -154,7 +173,7 @@ private struct ManualStitchView: View {
             Button {
                 Task { await workspace.stitch() }
             } label: {
-                Label("Stitch", systemImage: "wand.and.stars")
+                Label(strings.stitchButton, systemImage: "wand.and.stars")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -168,7 +187,7 @@ private struct ManualStitchView: View {
             }
             .buttonStyle(.bordered)
             .disabled(workspace.resultImage == nil || workspace.state.isBusy)
-            .accessibilityLabel("Save to Photos")
+            .accessibilityLabel(strings.saveToPhotosAccessibilityLabel)
 
             Button {
                 shareFile = workspace.exportResultForSharing()
@@ -178,7 +197,7 @@ private struct ManualStitchView: View {
             }
             .buttonStyle(.bordered)
             .disabled(workspace.resultImage == nil || workspace.state.isBusy)
-            .accessibilityLabel("Share")
+            .accessibilityLabel(strings.shareAccessibilityLabel)
         }
         .padding()
         .background(.bar)
@@ -187,6 +206,7 @@ private struct ManualStitchView: View {
 
 private struct SelectedImageStrip: View {
     let images: [UIImage]
+    let strings: AppStrings
 
     var body: some View {
         if images.isEmpty {
@@ -211,7 +231,7 @@ private struct SelectedImageStrip: View {
                     }
                 }
             }
-            .accessibilityLabel("\(images.count) selected screenshots")
+            .accessibilityLabel(strings.selectedScreenshotsAccessibilityLabel(images.count))
         }
     }
 }

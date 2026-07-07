@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RecordHomeView: View {
     @ObservedObject var workspace: StitchWorkspace
+    let strings: AppStrings
     @State private var videoItem: PhotosPickerItem?
     @State private var isShowingReview = false
 
@@ -18,12 +19,12 @@ struct RecordHomeView: View {
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("ScrollStitch")
+            .navigationTitle(strings.appTitle)
             .safeAreaInset(edge: .bottom) {
                 bottomBar
             }
             .navigationDestination(isPresented: $isShowingReview) {
-                StitchReviewView(workspace: workspace)
+                StitchReviewView(workspace: workspace, strings: strings)
             }
             .onChange(of: videoItem) { _, newValue in
                 Task {
@@ -39,9 +40,9 @@ struct RecordHomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Record once. Stitch automatically.", systemImage: "record.circle")
+            Label(strings.recordHeadline, systemImage: "record.circle")
                 .font(.title2.weight(.semibold))
-            Text("Use iOS Screen Recording, scroll the page steadily, then choose the recording here.")
+            Text(strings.recordSubtitle)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -49,9 +50,9 @@ struct RecordHomeView: View {
 
     private var tipsPanel: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Start slightly above the content", systemImage: "1.circle")
-            Label("Scroll at a steady speed", systemImage: "2.circle")
-            Label("Stop after the final row is visible", systemImage: "3.circle")
+            Label(strings.recordTipStart, systemImage: "1.circle")
+            Label(strings.recordTipSteady, systemImage: "2.circle")
+            Label(strings.recordTipStop, systemImage: "3.circle")
         }
         .font(.subheadline)
         .padding(16)
@@ -62,7 +63,7 @@ struct RecordHomeView: View {
     private var recordingPicker: some View {
         VStack(alignment: .leading, spacing: 10) {
             PhotosPicker(selection: $videoItem, matching: .videos) {
-                Label("Choose Recording", systemImage: "film.stack")
+                Label(strings.chooseRecordingButton, systemImage: "film.stack")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -78,9 +79,9 @@ struct RecordHomeView: View {
     @ViewBuilder
     private var processingStatus: some View {
         if workspace.state.isBusy {
-            ProgressView(workspace.state.message)
+            ProgressView(strings.processingMessage(workspace.state))
         } else {
-            Label(workspace.state.message, systemImage: workspace.state.symbolName)
+            Label(strings.processingMessage(workspace.state), systemImage: workspace.state.symbolName)
                 .font(.footnote)
                 .foregroundStyle(workspace.state.tint)
         }
@@ -93,7 +94,7 @@ struct RecordHomeView: View {
                 await workspace.stitch()
             }
         } label: {
-            Label("Generate Long Screenshot", systemImage: "wand.and.stars")
+            Label(strings.generateLongScreenshotButton, systemImage: "wand.and.stars")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
@@ -104,5 +105,5 @@ struct RecordHomeView: View {
 }
 
 #Preview {
-    RecordHomeView(workspace: StitchWorkspace())
+    RecordHomeView(workspace: StitchWorkspace(), strings: AppStrings(language: .simplifiedChinese))
 }

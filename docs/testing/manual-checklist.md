@@ -15,7 +15,8 @@
 ## Simulator
 
 - App launches full-screen on iPhone 17 Pro Max simulator.
-- Record tab appears by default with recording guidance and a Choose Recording button.
+- Record tab appears by default in Simplified Chinese with recording guidance and a Choose Recording button.
+- Settings can switch the interface to English and back to Chinese.
 - Generate Long Screenshot is disabled before a recording is selected.
 - Manual tab opens the screenshot stitching fallback.
 - Settings tab shows stitching and recording frame controls.

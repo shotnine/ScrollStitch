@@ -1,6 +1,6 @@
 # ScrollStitch
 
-ScrollStitch is an open-source iPhone app for turning a scrolling screen recording into a long screenshot.
+ScrollStitch is an open-source iPhone app for turning a scrolling screen recording into a long screenshot. The app defaults to Simplified Chinese and can switch to English in Settings.
 
 Primary workflow:
 
@@ -15,7 +15,7 @@ The app is built with SwiftUI, WebKit, PhotosUI, AVFoundation, Photos, and UIKit
 
 ## Features
 
-- Native SwiftUI interface for iPhone.
+- Native SwiftUI interface for iPhone, with Simplified Chinese by default and English as an in-app option.
 - Screen-recording import for scrolling captures from any app that the user records with iOS Screen Recording.
 - Useful-frame extraction and duplicate-frame removal.
 - Vertical overlap detection, seam planning, and duplicate-region removal.
@@ -34,7 +34,7 @@ For content outside ScrollStitch, use one of these App Store-safe workflows:
 1. Use iOS Screen Recording while scrolling the target content, stop recording, then import the video from Photos.
 2. Take multiple screenshots and import them manually.
 
-This keeps the implementation App Store-safe and deployable without private APIs.
+This is the closest public-API equivalent to a global long screenshot workflow on iPhone. A third-party app cannot implement the exact native screenshot trigger that captures and automatically scrolls any other app to the bottom without private APIs, jailbreak-only behavior, or device-management/assistive-control privileges outside a normal open-source App Store-safe app.
 
 ## Requirements
 

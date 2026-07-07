@@ -2,28 +2,45 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var workspace: StitchWorkspace
+    let strings: AppStrings
+    @Binding var language: AppLanguage
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Screenshot Stitching") {
+                Section(strings.languageSectionTitle) {
+                    Picker(strings.languagePickerTitle, selection: $language) {
+                        ForEach(AppLanguage.allCases) { language in
+                            Text(language.displayName).tag(language)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                Section(strings.captureBoundaryTitle) {
+                    Text(strings.captureBoundaryMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section(strings.screenshotStitchingSection) {
                     SliderRow(
-                        title: "Minimum overlap",
+                        title: strings.minimumOverlapTitle,
                         value: $workspace.minimumOverlap,
                         range: 8...160,
                         step: 1,
                         unit: "px"
                     )
                     SliderRow(
-                        title: "Maximum overlap",
+                        title: strings.maximumOverlapTitle,
                         value: $workspace.maximumOverlap,
                         range: 120...900,
                         step: 10,
                         unit: "px"
                     )
                     SliderRow(
-                        title: "Match tolerance",
+                        title: strings.matchToleranceTitle,
                         value: $workspace.mismatchThreshold,
                         range: 2...40,
                         step: 1,
@@ -31,23 +48,23 @@ struct SettingsView: View {
                     )
                 }
 
-                Section("Recording Frames") {
+                Section(strings.recordingFramesSection) {
                     SliderRow(
-                        title: "Frame interval",
+                        title: strings.frameIntervalTitle,
                         value: $workspace.frameInterval,
                         range: 0.25...1.2,
                         step: 0.05,
                         unit: "s"
                     )
                     SliderRow(
-                        title: "Maximum frames",
+                        title: strings.maximumFramesTitle,
                         value: $workspace.maximumFrameCount,
                         range: 12...120,
                         step: 1,
                         unit: ""
                     )
                     SliderRow(
-                        title: "Duplicate threshold",
+                        title: strings.duplicateThresholdTitle,
                         value: $workspace.deduplicationThreshold,
                         range: 0...20,
                         step: 1,
@@ -55,11 +72,11 @@ struct SettingsView: View {
                     )
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle(strings.settingsTabTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button(strings.doneButton) {
                         dismiss()
                     }
                 }

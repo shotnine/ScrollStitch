@@ -3,6 +3,7 @@ import SwiftUI
 struct StitchReviewView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ObservedObject var workspace: StitchWorkspace
+    let strings: AppStrings
     @State private var shareFile: ShareFile?
     @State private var selectedSeamIndex = 0
 
@@ -11,11 +12,11 @@ struct StitchReviewView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding()
             .background(Color(.systemGroupedBackground))
-        .navigationTitle("Review")
+        .navigationTitle(strings.reviewTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                Button(strings.saveButton) {
                     Task { await workspace.saveResult() }
                 }
                 .disabled(workspace.resultImage == nil || workspace.state.isBusy)
@@ -41,9 +42,9 @@ struct StitchReviewView: View {
             ResultPreview(image: image, minHeight: previewMinHeight)
         } else {
             ContentUnavailableView(
-                "No Result",
+                strings.noResultTitle,
                 systemImage: "doc.viewfinder",
-                description: Text("Generate a long screenshot to review it here.")
+                description: Text(strings.noResultDescription)
             )
             .frame(minHeight: previewMinHeight)
         }
@@ -75,7 +76,7 @@ struct StitchReviewView: View {
     private var cropControls: some View {
         VStack(spacing: 8) {
             ReviewSliderRow(
-                title: "Top crop",
+                title: strings.topCropTitle,
                 value: $workspace.topCrop,
                 range: 0...240,
                 step: 1,
@@ -85,7 +86,7 @@ struct StitchReviewView: View {
             }
 
             ReviewSliderRow(
-                title: "Bottom crop",
+                title: strings.bottomCropTitle,
                 value: $workspace.bottomCrop,
                 range: 0...240,
                 step: 1,
@@ -112,7 +113,7 @@ struct StitchReviewView: View {
                     ),
                     in: 0...maxIndex
                 ) {
-                    Text("Seam \(selectedIndex + 1) of \(seams.count)")
+                    Text(strings.seamLabel(index: selectedIndex + 1, count: seams.count))
                         .font(.footnote)
                 }
 
@@ -120,14 +121,14 @@ struct StitchReviewView: View {
                     Button {
                         workspace.adjustSeam(pairIndex: selectedSeam.pairIndex, delta: -1)
                     } label: {
-                        Label("Up", systemImage: "arrow.up")
+                        Label(strings.seamUpButton, systemImage: "arrow.up")
                             .frame(maxWidth: .infinity)
                     }
 
                     Button {
                         workspace.adjustSeam(pairIndex: selectedSeam.pairIndex, delta: 1)
                     } label: {
-                        Label("Down", systemImage: "arrow.down")
+                        Label(strings.seamDownButton, systemImage: "arrow.down")
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -142,7 +143,7 @@ struct StitchReviewView: View {
             Button {
                 Task { await workspace.saveResult() }
             } label: {
-                Label("Save", systemImage: "square.and.arrow.down")
+                Label(strings.saveButton, systemImage: "square.and.arrow.down")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -154,7 +155,7 @@ struct StitchReviewView: View {
                     .frame(width: 44, height: 34)
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel("Share PNG")
+            .accessibilityLabel(strings.sharePNGAccessibilityLabel)
 
             Button {
                 shareFile = workspace.exportResultAsPDFForSharing()
@@ -163,7 +164,7 @@ struct StitchReviewView: View {
                     .frame(width: 44, height: 34)
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel("Share PDF")
+            .accessibilityLabel(strings.sharePDFAccessibilityLabel)
         }
         .disabled(workspace.resultImage == nil || workspace.state.isBusy)
     }
@@ -206,6 +207,6 @@ private struct ReviewSliderRow: View {
 
 #Preview {
     NavigationStack {
-        StitchReviewView(workspace: StitchWorkspace())
+        StitchReviewView(workspace: StitchWorkspace(), strings: AppStrings(language: .simplifiedChinese))
     }
 }

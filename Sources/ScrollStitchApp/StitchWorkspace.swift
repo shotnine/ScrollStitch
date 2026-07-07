@@ -10,29 +10,6 @@ final class StitchWorkspace: ObservableObject {
 
         var id: String { rawValue }
 
-        var title: String {
-            switch self {
-            case .screenshots: "Screenshots"
-            case .recording: "Recording"
-            }
-        }
-
-        var importTitle: String {
-            switch self {
-            case .screenshots: "Import overlapping screenshots"
-            case .recording: "Import a scrolling screen recording"
-            }
-        }
-
-        var importSubtitle: String {
-            switch self {
-            case .screenshots:
-                "Select screenshots in top-to-bottom order. The app removes repeated overlap locally."
-            case .recording:
-                "Record scrolling content with iOS Screen Recording, then choose the video from Photos."
-            }
-        }
-
         var symbolName: String {
             switch self {
             case .screenshots: "photo.stack"
@@ -41,28 +18,31 @@ final class StitchWorkspace: ObservableObject {
         }
     }
 
+    enum StatusMessage: Equatable {
+        case loadingScreenshots(Int)
+        case loadedScreenshots(Int)
+        case chooseAtLeastTwoScreenshots
+        case loadingRecording
+        case couldNotLoadRecording
+        case recordingReady
+        case chooseRecordingFirst
+        case longScreenshotReady
+        case savedToPhotos
+        case custom(String)
+    }
+
     enum ProcessingState {
         case idle
-        case loading(String)
+        case loading(StatusMessage)
         case stitching
         case saving
-        case success(String)
-        case failure(String)
+        case success(StatusMessage)
+        case failure(StatusMessage)
 
         var isBusy: Bool {
             switch self {
             case .loading, .stitching, .saving: true
             case .idle, .success, .failure: false
-            }
-        }
-
-        var message: String {
-            switch self {
-            case .idle: "Ready"
-            case .loading(let message): message
-            case .stitching: "Building long screenshot..."
-            case .saving: "Saving to Photos..."
-            case .success(let message), .failure(let message): message
             }
         }
 
@@ -128,7 +108,7 @@ final class StitchWorkspace: ObservableObject {
         }
 
         selectedImages = []
-        state = .loading("Loading \(items.count) screenshots...")
+        state = .loading(.loadingScreenshots(items.count))
 
         do {
             var images: [UIImage] = []
@@ -141,10 +121,10 @@ final class StitchWorkspace: ObservableObject {
 
             selectedImages = images
             state = images.count >= 2
-                ? .success("Loaded \(images.count) screenshots")
-                : .failure("Choose at least two screenshots")
+                ? .success(.loadedScreenshots(images.count))
+                : .failure(.chooseAtLeastTwoScreenshots)
         } catch {
-            state = .failure(error.localizedDescription)
+            state = .failure(.custom(error.localizedDescription))
         }
     }
 
@@ -160,19 +140,19 @@ final class StitchWorkspace: ObservableObject {
 
         selectedVideoURL = nil
         selectedVideoName = nil
-        state = .loading("Loading recording...")
+        state = .loading(.loadingRecording)
 
         do {
             guard let movie = try await item.loadTransferable(type: ScreenRecordingMovie.self) else {
-                state = .failure("Could not load the selected recording")
+                state = .failure(.couldNotLoadRecording)
                 return
             }
 
             selectedVideoURL = movie.url
             selectedVideoName = movie.url.lastPathComponent
-            state = .success("Recording ready")
+            state = .success(.recordingReady)
         } catch {
-            state = .failure(error.localizedDescription)
+            state = .failure(.custom(error.localizedDescription))
         }
     }
 
@@ -187,7 +167,7 @@ final class StitchWorkspace: ObservableObject {
                 source = .screenshots(selectedImages)
             case .recording:
                 guard let selectedVideoURL else {
-                    state = .failure("Choose a screen recording first")
+                    state = .failure(.chooseRecordingFirst)
                     return
                 }
                 source = .recording(selectedVideoURL)
@@ -214,9 +194,9 @@ final class StitchWorkspace: ObservableObject {
             topCrop = Double(output.stitchPlan.topCrop)
             bottomCrop = Double(output.stitchPlan.bottomCrop)
             resultImage = output.resultImage
-            state = .success("Long screenshot is ready")
+            state = .success(.longScreenshotReady)
         } catch {
-            state = .failure(error.localizedDescription)
+            state = .failure(.custom(error.localizedDescription))
         }
     }
 
@@ -245,9 +225,9 @@ final class StitchWorkspace: ObservableObject {
 
         do {
             try await PhotoLibraryWriter.save(resultImage)
-            state = .success("Saved to Photos")
+            state = .success(.savedToPhotos)
         } catch {
-            state = .failure(error.localizedDescription)
+            state = .failure(.custom(error.localizedDescription))
         }
     }
 
@@ -265,7 +245,7 @@ final class StitchWorkspace: ObservableObject {
             try data.write(to: url, options: [.atomic])
             return ShareFile(url: url)
         } catch {
-            state = .failure(error.localizedDescription)
+            state = .failure(.custom(error.localizedDescription))
             return nil
         }
     }
@@ -281,7 +261,7 @@ final class StitchWorkspace: ObservableObject {
             try PDFLongImageExporter().export(image: resultImage, to: url)
             return ShareFile(url: url)
         } catch {
-            state = .failure(error.localizedDescription)
+            state = .failure(.custom(error.localizedDescription))
             return nil
         }
     }
@@ -293,9 +273,9 @@ final class StitchWorkspace: ObservableObject {
             topCrop = Double(plan.topCrop)
             bottomCrop = Double(plan.bottomCrop)
             resultImage = image
-            state = .success("Long screenshot is ready")
+            state = .success(.longScreenshotReady)
         } catch {
-            state = .failure(error.localizedDescription)
+            state = .failure(.custom(error.localizedDescription))
         }
     }
 

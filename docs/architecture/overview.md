@@ -1,6 +1,6 @@
 # Architecture Overview
 
-ScrollStitch is split into a reusable stitching/export framework and a native iOS app shell. The app is recording-first: users make an iOS Screen Recording while scrolling, import the saved video, review the stitched result, and export PNG or PDF.
+ScrollStitch is split into a reusable stitching/export framework and a native iOS app shell. The app is recording-first: users make an iOS Screen Recording while scrolling, import the saved video, review the stitched result, and export PNG or PDF. The UI defaults to Simplified Chinese and can switch to English in Settings.
 
 ## Targets
 
@@ -35,6 +35,8 @@ Review state lives in `StitchWorkspace`, which owns the selected media, current 
 ## iOS Boundary
 
 The app does not use private APIs, background capture, or accessibility-style app control. Public iOS APIs do not let one App Store app programmatically scroll or capture another app. Users control scrolling themselves through iOS Screen Recording or manual screenshots, then explicitly import the media into ScrollStitch.
+
+Because of that boundary, ScrollStitch cannot exactly replicate the native screenshot gesture for every app: it cannot trigger a system screenshot, auto-scroll another app to the bottom, or read another app's pixels directly. The global workflow is system Screen Recording plus automatic local stitching after import.
 
 ## Design Principles
 
