@@ -272,6 +272,22 @@ final class StitchWorkspace: ObservableObject {
         }
     }
 
+    func exportResultAsPDFForSharing() -> ShareFile? {
+        guard let resultImage else { return nil }
+
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ScrollStitch-\(UUID().uuidString)")
+            .appendingPathExtension("pdf")
+
+        do {
+            try PDFLongImageExporter().export(image: resultImage, to: url)
+            return ShareFile(url: url)
+        } catch {
+            state = .failure(error.localizedDescription)
+            return nil
+        }
+    }
+
     private func apply(_ plan: StitchPlan) {
         do {
             let image = try plan.render()

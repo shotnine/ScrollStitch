@@ -155,6 +155,15 @@ struct StitchReviewView: View {
             }
             .buttonStyle(.bordered)
             .accessibilityLabel("Share PNG")
+
+            Button {
+                shareFile = workspace.exportResultAsPDFForSharing()
+            } label: {
+                Image(systemName: "doc.richtext")
+                    .frame(width: 44, height: 34)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel("Share PDF")
         }
         .disabled(workspace.resultImage == nil || workspace.state.isBusy)
     }
