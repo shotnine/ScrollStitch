@@ -49,9 +49,27 @@ public struct StitchPlan {
             throw StitchingError.emptyInput
         }
 
+        let expectedSeamCount = sourceImages.count - 1
+        guard seams.count == expectedSeamCount else {
+            throw StitchingError.invalidStitchPlan(.seamCountMismatch(
+                expected: expectedSeamCount,
+                actual: seams.count
+            ))
+        }
+
         for (index, image) in sourceImages.dropFirst().enumerated() {
             let seam = seams[index]
-            stitched = try render(stitched, followedBy: image, overlap: seam.effectiveOverlap)
+            let overlap = seam.effectiveOverlap
+            let maximumOverlap = Int(min(stitched.size.height, image.size.height).rounded(.down))
+            guard overlap <= maximumOverlap else {
+                throw StitchingError.invalidStitchPlan(.overlapExceedsAvailableHeight(
+                    pairIndex: seam.pairIndex,
+                    overlapHeight: overlap,
+                    maximumOverlap: maximumOverlap
+                ))
+            }
+
+            stitched = try render(stitched, followedBy: image, overlap: overlap)
         }
 
         return try crop(stitched)

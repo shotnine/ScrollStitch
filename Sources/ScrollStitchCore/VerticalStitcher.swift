@@ -1,10 +1,16 @@
 import UIKit
 
+public enum StitchPlanValidationError: Equatable, Sendable {
+    case seamCountMismatch(expected: Int, actual: Int)
+    case overlapExceedsAvailableHeight(pairIndex: Int, overlapHeight: Int, maximumOverlap: Int)
+}
+
 public enum StitchingError: Error, Equatable {
     case emptyInput
     case imageRenderingFailed
     case incompatibleWidths(pairIndex: Int)
     case insufficientOverlap(pairIndex: Int)
+    case invalidStitchPlan(StitchPlanValidationError)
 }
 
 public struct VerticalStitcher {

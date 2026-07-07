@@ -64,4 +64,49 @@ final class StitchPlanTests: XCTestCase {
 
         XCTAssertEqual(adjusted.size.height, 55)
     }
+
+    func testPlanThrowsWhenSeamCountDoesNotMatchSourceImages() {
+        let top = TestImageFactory.stripedImage(
+            width: 24,
+            rows: [.red, .green, .blue, .yellow],
+            rowHeight: 10
+        )
+        let bottom = TestImageFactory.stripedImage(
+            width: 24,
+            rows: [.blue, .yellow, .purple, .orange],
+            rowHeight: 10
+        )
+        let plan = StitchPlan(sourceImages: [top, bottom], seams: [])
+
+        XCTAssertThrowsError(try plan.render()) { error in
+            XCTAssertEqual(
+                error as? StitchingError,
+                .invalidStitchPlan(.seamCountMismatch(expected: 1, actual: 0))
+            )
+        }
+    }
+
+    func testPlanThrowsWhenManualSeamAdjustmentExceedsAvailableOverlap() throws {
+        let top = TestImageFactory.stripedImage(
+            width: 24,
+            rows: [.red, .green, .blue, .yellow],
+            rowHeight: 10
+        )
+        let bottom = TestImageFactory.stripedImage(
+            width: 24,
+            rows: [.blue, .yellow, .purple, .orange],
+            rowHeight: 10
+        )
+        let result = try VerticalStitcher().stitchWithPlan([top, bottom])
+
+        var plan = result.plan
+        plan.seams[0].manualAdjustment = 50
+
+        XCTAssertThrowsError(try plan.render()) { error in
+            XCTAssertEqual(
+                error as? StitchingError,
+                .invalidStitchPlan(.overlapExceedsAvailableHeight(pairIndex: 0, overlapHeight: 70, maximumOverlap: 40))
+            )
+        }
+    }
 }
