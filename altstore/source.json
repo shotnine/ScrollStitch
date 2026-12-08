@@ -29,6 +29,15 @@
       },
       "versions": [
         {
+          "version": "0.1.4",
+          "buildVersion": "5",
+          "date": "2026-12-07",
+          "localizedDescription": "**PDF export**\n\n- New PNG and PDF buttons next to Stitch on the main screen, and in Review.\n- The PDF keeps the full resolution and uses a few long pages (about 2 pages for 50 screenshots) instead of many letter-size pages.\n- Use the share sheet to save it to Files or send it anywhere.",
+          "downloadURL": "https://github.com/shotnine/ScrollStitch/releases/download/v0.1.4/ScrollStitch-0.1.4.ipa",
+          "size": 1120893,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.1.3",
           "buildVersion": "4",
           "date": "2026-12-07",
@@ -59,6 +68,16 @@
     }
   ],
   "news": [
+    {
+      "title": "ScrollStitch 0.1.4",
+      "identifier": "release-0.1.4",
+      "caption": "PDF export**",
+      "date": "2026-12-07",
+      "tintColor": "#3A7BF6",
+      "appID": "com.shotnine.scrollstitch",
+      "notify": true,
+      "url": "https://github.com/shotnine/ScrollStitch/releases/tag/v0.1.4"
+    },
     {
       "title": "ScrollStitch 0.1.3",
       "identifier": "release-0.1.3",
