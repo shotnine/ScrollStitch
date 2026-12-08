@@ -29,6 +29,15 @@
       },
       "versions": [
         {
+          "version": "0.1.2",
+          "buildVersion": "3",
+          "date": "2026-12-07",
+          "localizedDescription": "**Fixed: screenshots wouldn't stitch** (\"StitchingError error 1\")\n\n- Screenshots from Safari now stitch: ScrollStitch finds how far the page scrolled between each pair and leaves out the status bar and toolbars at the seams.\n- The toolbar at the bottom of the last screenshot is cropped (adjust in Review).\n- If two screenshots don't overlap, they're joined end to end and the app tells you which ones, instead of failing.\n- Faster and lighter with many screenshots.",
+          "downloadURL": "https://github.com/shotnine/ScrollStitch/releases/download/v0.1.2/ScrollStitch-0.1.2.ipa",
+          "size": 1054725,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.1.1",
           "buildVersion": "2",
           "date": "2026-12-07",
@@ -41,6 +50,16 @@
     }
   ],
   "news": [
+    {
+      "title": "ScrollStitch 0.1.2",
+      "identifier": "release-0.1.2",
+      "caption": "Fixed: screenshots wouldn't stitch** (\"StitchingError error 1\")",
+      "date": "2026-12-07",
+      "tintColor": "#3A7BF6",
+      "appID": "com.shotnine.scrollstitch",
+      "notify": true,
+      "url": "https://github.com/shotnine/ScrollStitch/releases/tag/v0.1.2"
+    },
     {
       "title": "ScrollStitch 0.1.1",
       "identifier": "release-0.1.1",
