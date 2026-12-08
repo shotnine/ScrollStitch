@@ -2,7 +2,18 @@ import Photos
 import UIKit
 
 enum PhotoLibraryWriter {
-    static func save(_ image: UIImage) async throws {
+    /// PNG bytes of the image, encoded off the main thread.
+    static func pngData(of image: UIImage) async throws -> Data {
+        let box = UncheckedImage(image: image)
+        guard let data = await Task.detached(priority: .userInitiated, operation: { box.image.pngData() }).value else {
+            throw PhotoLibraryWriterError.saveFailed
+        }
+        return data
+    }
+
+    /// Saves PNG bytes as they are. Saving a UIImage lets Photos re-encode it as JPEG/HEIC, which
+    /// can't hold very tall images (JPEG stops at 65,535 px).
+    static func save(png: Data) async throws {
         let status = await addOnlyAuthorizationStatus()
         guard status == .authorized || status == .limited else {
             throw PhotoLibraryWriterError.notAuthorized
@@ -10,7 +21,10 @@ enum PhotoLibraryWriter {
 
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             PHPhotoLibrary.shared().performChanges {
-                PHAssetChangeRequest.creationRequestForAsset(from: image)
+                let options = PHAssetResourceCreationOptions()
+                options.uniformTypeIdentifier = "public.png"
+                options.originalFilename = "ScrollStitch.png"
+                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: options)
             } completionHandler: { success, error in
                 if let error {
                     continuation.resume(throwing: error)
@@ -35,6 +49,10 @@ enum PhotoLibraryWriter {
             }
         }
     }
+}
+
+private struct UncheckedImage: @unchecked Sendable {
+    let image: UIImage
 }
 
 enum PhotoLibraryWriterError: LocalizedError {

@@ -94,6 +94,9 @@ public struct StitchPlan {
         let format = UIGraphicsImageRendererFormat()
         format.scale = first.scale
         format.opaque = true
+        // 8-bit sRGB. The default can pick extended range (16-bit float), which doubles memory and
+        // gives PNGs that many viewers show as black.
+        format.preferredRange = .standard
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
         return renderer.image { context in
             let cg = context.cgContext

@@ -28,7 +28,7 @@ final class StitchWorkspace: ObservableObject {
         case chooseRecordingFirst
         case longScreenshotReady
         case readyWithGaps([Int])
-        case savedToPhotos
+        case savedToPhotos(width: Int, height: Int)
         case custom(String)
     }
 
@@ -226,8 +226,10 @@ final class StitchWorkspace: ObservableObject {
         state = .saving
 
         do {
-            try await PhotoLibraryWriter.save(resultImage)
-            state = .success(.savedToPhotos)
+            let png = try await PhotoLibraryWriter.pngData(of: resultImage)
+            try await PhotoLibraryWriter.save(png: png)
+            state = .success(.savedToPhotos(width: Int(resultImage.size.width * resultImage.scale),
+                                            height: Int(resultImage.size.height * resultImage.scale)))
         } catch {
             state = .failure(.custom(error.localizedDescription))
         }
@@ -296,6 +298,7 @@ private extension UIImage {
         guard imageOrientation != .up else { return self }
 
         let format = UIGraphicsImageRendererFormat()
+        format.preferredRange = .standard
         format.scale = 1
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
         return renderer.image { _ in

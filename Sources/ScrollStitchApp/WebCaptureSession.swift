@@ -140,7 +140,7 @@ final class WebCaptureSession: NSObject, ObservableObject {
         state = .saving
 
         do {
-            try await PhotoLibraryWriter.save(resultImage)
+            try await PhotoLibraryWriter.save(png: try await PhotoLibraryWriter.pngData(of: resultImage))
             state = .success("Saved to Photos")
         } catch {
             state = .failure(error.localizedDescription)
@@ -282,6 +282,7 @@ private enum WebPageLongScreenshotCapturer {
 
         let outputSize = CGSize(width: viewportSize.width, height: contentHeight)
         let format = UIGraphicsImageRendererFormat()
+        format.preferredRange = .standard
         format.scale = scale
         format.opaque = true
 
