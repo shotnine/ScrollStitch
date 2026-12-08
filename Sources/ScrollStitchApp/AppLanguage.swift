@@ -5,7 +5,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case english = "en"
 
     static let storageKey = "appLanguage"
-    static let defaultLanguage: AppLanguage = .simplifiedChinese
+    static let defaultLanguage: AppLanguage = .english
 
     init(storedValue: String?) {
         self = AppLanguage(rawValue: storedValue ?? "") ?? .defaultLanguage

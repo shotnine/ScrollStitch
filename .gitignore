@@ -13,3 +13,7 @@ ScrollStitch.xcodeproj/
 !ScrollStitch.xcodeproj/project.pbxproj
 !ScrollStitch.xcodeproj/project.xcworkspace/
 !ScrollStitch.xcodeproj/xcshareddata/
+
+.build/
+xtool/
+.bsp/

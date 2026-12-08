@@ -1,0 +1,32 @@
+{
+  "name": "ScrollStitch",
+  "identifier": "com.shotnine.scrollstitch.source",
+  "subtitle": "Stitch screenshots into one long screenshot",
+  "description": "ScrollStitch turns overlapping screenshots or a scrolling screen recording into one long screenshot, on your iPhone. Build of autumncry/ScrollStitch (MIT) for sideloading.",
+  "iconURL": "https://raw.githubusercontent.com/shotnine/ScrollStitch/main/Support/AppIcon.png",
+  "website": "https://github.com/shotnine/ScrollStitch",
+  "tintColor": "#3A7BF6",
+  "featuredApps": ["com.shotnine.scrollstitch"],
+  "apps": [
+    {
+      "name": "ScrollStitch",
+      "bundleIdentifier": "com.shotnine.scrollstitch",
+      "developerName": "Ronny Cao (sideload build by shotnine)",
+      "subtitle": "Stitch screenshots into one long screenshot",
+      "localizedDescription": "Turn a long page into one image.\n\n• Screenshots: pick overlapping screenshots (up to 100) in order; ScrollStitch finds the overlaps and joins them.\n• Recording: record your screen while scrolling, import the video, and it picks frames and stitches them.\n• Trim top and bottom, adjust seams, then save to Photos or export PNG / PDF.\n\nEverything is processed on the device. Original app by Ronny Cao (github.com/autumncry/ScrollStitch, MIT).",
+      "iconURL": "https://raw.githubusercontent.com/shotnine/ScrollStitch/main/Support/AppIcon.png",
+      "tintColor": "#3A7BF6",
+      "category": "utilities",
+      "screenshots": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSPhotoLibraryUsageDescription": "ScrollStitch imports screenshots and screen recordings that you select so it can build long screenshots locally.",
+          "NSPhotoLibraryAddUsageDescription": "ScrollStitch saves stitched long screenshots back to your photo library when you ask it to."
+        }
+      },
+      "versions": []
+    }
+  ],
+  "news": []
+}

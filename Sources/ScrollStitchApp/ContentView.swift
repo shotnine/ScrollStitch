@@ -113,7 +113,7 @@ private struct ManualStitchView: View {
                 .foregroundStyle(.secondary)
 
             if workspace.mode == .screenshots {
-                PhotosPicker(selection: $imageItems, maxSelectionCount: 24, matching: .images) {
+                PhotosPicker(selection: $imageItems, maxSelectionCount: 100, selectionBehavior: .ordered, matching: .images) {
                     Label(strings.chooseScreenshotsButton, systemImage: "photo.on.rectangle.angled")
                         .frame(maxWidth: .infinity)
                 }

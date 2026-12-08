@@ -3,9 +3,9 @@ import XCTest
 
 final class AppLanguageTests: XCTestCase {
     func testDefaultLanguageIsSimplifiedChinese() {
-        XCTAssertEqual(AppLanguage.defaultLanguage, .simplifiedChinese)
-        XCTAssertEqual(AppLanguage(storedValue: nil), .simplifiedChinese)
-        XCTAssertEqual(AppLanguage(storedValue: "missing"), .simplifiedChinese)
+        XCTAssertEqual(AppLanguage.defaultLanguage, .english)
+        XCTAssertEqual(AppLanguage(storedValue: nil), .english)
+        XCTAssertEqual(AppLanguage(storedValue: "missing"), .english)
     }
 
     func testStringsSwitchBetweenChineseAndEnglish() {
