@@ -29,6 +29,15 @@
       },
       "versions": [
         {
+          "version": "0.1.3",
+          "buildVersion": "4",
+          "date": "2026-12-07",
+          "localizedDescription": "**Fixed: saved image was black**\n\n- Save to Photos now saves the PNG itself, so very tall long screenshots are no longer lost when Photos converts them to JPEG.\n- Images are made in standard 8-bit colour (uses half the memory and opens in every viewer).\n- After saving, the status shows the image size in pixels.",
+          "downloadURL": "https://github.com/shotnine/ScrollStitch/releases/download/v0.1.3/ScrollStitch-0.1.3.ipa",
+          "size": 1075453,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.1.2",
           "buildVersion": "3",
           "date": "2026-12-07",
@@ -50,6 +59,16 @@
     }
   ],
   "news": [
+    {
+      "title": "ScrollStitch 0.1.3",
+      "identifier": "release-0.1.3",
+      "caption": "Fixed: saved image was black**",
+      "date": "2026-12-07",
+      "tintColor": "#3A7BF6",
+      "appID": "com.shotnine.scrollstitch",
+      "notify": true,
+      "url": "https://github.com/shotnine/ScrollStitch/releases/tag/v0.1.3"
+    },
     {
       "title": "ScrollStitch 0.1.2",
       "identifier": "release-0.1.2",
