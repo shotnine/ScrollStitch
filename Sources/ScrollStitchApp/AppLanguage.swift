@@ -153,6 +153,11 @@ struct AppStrings {
             text("请先选择一个屏幕录制", "Choose a screen recording first")
         case .longScreenshotReady:
             text("长截图已生成", "Long screenshot is ready")
+        case .readyWithGaps(let pairs):
+            text(
+                "长截图已生成，但第 \(pairs.map { "\($0 + 1)–\($0 + 2)" }.joined(separator: "、")) 张之间没有找到重叠，已直接拼接",
+                "Done, but no overlap was found between screenshots \(pairs.map { "\($0 + 1)–\($0 + 2)" }.joined(separator: ", ")); they were joined end to end. Check their order."
+            )
         case .savedToPhotos:
             text("已保存到照片", "Saved to Photos")
         case .custom(let message):

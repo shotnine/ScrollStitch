@@ -27,6 +27,7 @@ final class StitchWorkspace: ObservableObject {
         case recordingReady
         case chooseRecordingFirst
         case longScreenshotReady
+        case readyWithGaps([Int])
         case savedToPhotos
         case custom(String)
     }
@@ -194,7 +195,8 @@ final class StitchWorkspace: ObservableObject {
             topCrop = Double(output.stitchPlan.topCrop)
             bottomCrop = Double(output.stitchPlan.bottomCrop)
             resultImage = output.resultImage
-            state = .success(.longScreenshotReady)
+            let gaps = output.stitchPlan.unmatchedPairIndices
+            state = .success(gaps.isEmpty ? .longScreenshotReady : .readyWithGaps(gaps))
         } catch {
             state = .failure(.custom(error.localizedDescription))
         }

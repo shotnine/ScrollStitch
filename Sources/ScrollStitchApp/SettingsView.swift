@@ -24,30 +24,6 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Section(strings.screenshotStitchingSection) {
-                    SliderRow(
-                        title: strings.minimumOverlapTitle,
-                        value: $workspace.minimumOverlap,
-                        range: 8...160,
-                        step: 1,
-                        unit: "px"
-                    )
-                    SliderRow(
-                        title: strings.maximumOverlapTitle,
-                        value: $workspace.maximumOverlap,
-                        range: 120...900,
-                        step: 10,
-                        unit: "px"
-                    )
-                    SliderRow(
-                        title: strings.matchToleranceTitle,
-                        value: $workspace.mismatchThreshold,
-                        range: 2...40,
-                        step: 1,
-                        unit: ""
-                    )
-                }
-
                 Section(strings.recordingFramesSection) {
                     SliderRow(
                         title: strings.frameIntervalTitle,

@@ -14,11 +14,17 @@ public struct StitchSeam: Equatable {
     public let pairIndex: Int
     public let overlapHeight: Int
     public var manualAdjustment: Int
+    /// Rows at the top of the next image that are not drawn (status bar, browser bars).
+    public var topSkip: Int
+    /// No overlap was found; the images were joined end to end.
+    public var isUnmatched: Bool
 
-    public init(pairIndex: Int, overlapHeight: Int, manualAdjustment: Int = 0) {
+    public init(pairIndex: Int, overlapHeight: Int, manualAdjustment: Int = 0, topSkip: Int = 0, isUnmatched: Bool = false) {
         self.pairIndex = pairIndex
         self.overlapHeight = overlapHeight
         self.manualAdjustment = manualAdjustment
+        self.topSkip = max(0, topSkip)
+        self.isUnmatched = isUnmatched
     }
 
     public var effectiveOverlap: Int {
@@ -44,8 +50,14 @@ public struct StitchPlan {
         self.bottomCrop = max(0, bottomCrop)
     }
 
+    public var unmatchedPairIndices: [Int] {
+        seams.filter(\.isUnmatched).map(\.pairIndex)
+    }
+
+    /// Draws every image once into the final canvas. Each image is placed `overlap` rows above the
+    /// bottom of the previous one and drawn from `topSkip` down, covering what is below it.
     public func render() throws -> UIImage {
-        guard var stitched = sourceImages.first else {
+        guard let first = sourceImages.first else {
             throw StitchingError.emptyInput
         }
 
@@ -57,10 +69,13 @@ public struct StitchPlan {
             ))
         }
 
+        var placements: [(image: UIImage, skip: CGFloat, y: CGFloat)] = [(first, 0, 0)]
+        var end = first.size.height
+        var width = first.size.width
         for (index, image) in sourceImages.dropFirst().enumerated() {
             let seam = seams[index]
             let overlap = seam.effectiveOverlap
-            let maximumOverlap = Int(min(stitched.size.height, image.size.height).rounded(.down))
+            let maximumOverlap = Int(min(end, image.size.height).rounded(.down))
             guard overlap <= maximumOverlap else {
                 throw StitchingError.invalidStitchPlan(.overlapExceedsAvailableHeight(
                     pairIndex: seam.pairIndex,
@@ -68,48 +83,34 @@ public struct StitchPlan {
                     maximumOverlap: maximumOverlap
                 ))
             }
-
-            stitched = try render(stitched, followedBy: image, overlap: overlap)
+            let y = end - CGFloat(overlap)
+            let skip = min(CGFloat(seam.topSkip), image.size.height)
+            placements.append((image, skip, y + skip))
+            end = y + image.size.height
+            width = max(width, image.size.width)
         }
 
-        return try crop(stitched)
-    }
-
-    private func render(_ top: UIImage, followedBy bottom: UIImage, overlap: Int) throws -> UIImage {
-        let width = max(top.size.width, bottom.size.width)
-        let height = top.size.height + bottom.size.height - CGFloat(overlap)
-        let size = CGSize(width: width, height: height)
+        let height = max(1, end - topCrop - bottomCrop)
         let format = UIGraphicsImageRendererFormat()
-        format.scale = top.scale
+        format.scale = first.scale
         format.opaque = true
-
-        let renderer = UIGraphicsImageRenderer(size: size, format: format)
-        return renderer.image { _ in
-            top.draw(in: CGRect(origin: .zero, size: top.size))
-            bottom.draw(in: CGRect(
-                x: 0,
-                y: top.size.height - CGFloat(overlap),
-                width: bottom.size.width,
-                height: bottom.size.height
-            ))
-        }
-    }
-
-    private func crop(_ image: UIImage) throws -> UIImage {
-        let availableHeight = max(1, image.size.height - topCrop - bottomCrop)
-        let outputSize = CGSize(width: image.size.width, height: availableHeight)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = image.scale
-        format.opaque = true
-
-        let renderer = UIGraphicsImageRenderer(size: outputSize, format: format)
-        return renderer.image { _ in
-            image.draw(in: CGRect(
-                x: 0,
-                y: -topCrop,
-                width: image.size.width,
-                height: image.size.height
-            ))
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
+        return renderer.image { context in
+            let cg = context.cgContext
+            for placement in placements {
+                let image = placement.image
+                let visible = image.size.height - placement.skip
+                guard visible > 0 else { continue }
+                cg.saveGState()
+                cg.clip(to: CGRect(x: 0, y: placement.y - topCrop, width: image.size.width, height: visible))
+                image.draw(in: CGRect(
+                    x: 0,
+                    y: placement.y - placement.skip - topCrop,
+                    width: image.size.width,
+                    height: image.size.height
+                ))
+                cg.restoreGState()
+            }
         }
     }
 }

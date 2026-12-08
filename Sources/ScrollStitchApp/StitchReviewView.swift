@@ -78,7 +78,7 @@ struct StitchReviewView: View {
             ReviewSliderRow(
                 title: strings.topCropTitle,
                 value: $workspace.topCrop,
-                range: 0...240,
+                range: 0...1200,
                 step: 1,
                 unit: "pt"
             ) {
@@ -88,7 +88,7 @@ struct StitchReviewView: View {
             ReviewSliderRow(
                 title: strings.bottomCropTitle,
                 value: $workspace.bottomCrop,
-                range: 0...240,
+                range: 0...1200,
                 step: 1,
                 unit: "pt"
             ) {

@@ -61,12 +61,7 @@ struct StitchProcessingPipeline {
             keptFrameCount = extraction.keptFrames.count
         }
 
-        let stitcher = VerticalStitcher(
-            minimumOverlap: Int(request.minimumOverlap),
-            maximumOverlap: Int(request.maximumOverlap),
-            mismatchThreshold: request.mismatchThreshold,
-            sampleStride: 3
-        )
+        let stitcher = ScreenshotStitcher()
         let result = try stitcher.stitchWithPlan(sourceImages)
 
         return StitchProcessingOutput(
