@@ -149,19 +149,17 @@ struct StitchReviewView: View {
             .buttonStyle(.borderedProminent)
 
             Button {
-                shareFile = workspace.exportResultForSharing()
+                Task { shareFile = await workspace.exportResultForSharing() }
             } label: {
-                Image(systemName: "square.and.arrow.up")
-                    .frame(width: 44, height: 34)
+                Text("PNG").frame(height: 34)
             }
             .buttonStyle(.bordered)
             .accessibilityLabel(strings.sharePNGAccessibilityLabel)
 
             Button {
-                shareFile = workspace.exportResultAsPDFForSharing()
+                Task { shareFile = await workspace.exportResultAsPDFForSharing() }
             } label: {
-                Image(systemName: "doc.richtext")
-                    .frame(width: 44, height: 34)
+                Text("PDF").frame(height: 34)
             }
             .buttonStyle(.bordered)
             .accessibilityLabel(strings.sharePDFAccessibilityLabel)

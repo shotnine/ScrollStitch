@@ -190,14 +190,22 @@ private struct ManualStitchView: View {
             .accessibilityLabel(strings.saveToPhotosAccessibilityLabel)
 
             Button {
-                shareFile = workspace.exportResultForSharing()
+                Task { shareFile = await workspace.exportResultForSharing() }
             } label: {
-                Image(systemName: "square.and.arrow.up")
-                    .frame(width: 42, height: 32)
+                Text("PNG").frame(height: 32)
             }
             .buttonStyle(.bordered)
             .disabled(workspace.resultImage == nil || workspace.state.isBusy)
-            .accessibilityLabel(strings.shareAccessibilityLabel)
+            .accessibilityLabel(strings.sharePNGAccessibilityLabel)
+
+            Button {
+                Task { shareFile = await workspace.exportResultAsPDFForSharing() }
+            } label: {
+                Text("PDF").frame(height: 32)
+            }
+            .buttonStyle(.bordered)
+            .disabled(workspace.resultImage == nil || workspace.state.isBusy)
+            .accessibilityLabel(strings.sharePDFAccessibilityLabel)
         }
         .padding()
         .background(.bar)

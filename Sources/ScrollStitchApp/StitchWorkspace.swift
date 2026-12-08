@@ -235,34 +235,38 @@ final class StitchWorkspace: ObservableObject {
         }
     }
 
-    func exportResultForSharing() -> ShareFile? {
-        guard let resultImage,
-              let data = resultImage.pngData() else {
-            return nil
-        }
-
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ScrollStitch-\(UUID().uuidString)")
-            .appendingPathExtension("png")
-
-        do {
+    /// Writes the result as a PNG file to share (encoded off the main thread).
+    func exportResultForSharing() async -> ShareFile? {
+        await exportFile(extension: "png", message: "PNG…") { image, url in
+            guard let data = image.pngData() else { throw PhotoLibraryWriterError.saveFailed }
             try data.write(to: url, options: [.atomic])
-            return ShareFile(url: url)
-        } catch {
-            state = .failure(.custom(error.localizedDescription))
-            return nil
         }
     }
 
-    func exportResultAsPDFForSharing() -> ShareFile? {
+    /// Writes the result as a PDF file to share (made off the main thread).
+    func exportResultAsPDFForSharing() async -> ShareFile? {
+        await exportFile(extension: "pdf", message: "PDF…") { image, url in
+            try PDFLongImageExporter().export(image: image, to: url)
+        }
+    }
+
+    private func exportFile(
+        extension ext: String,
+        message: String,
+        write: @escaping @Sendable (UIImage, URL) throws -> Void
+    ) async -> ShareFile? {
         guard let resultImage else { return nil }
-
+        let previous = state
+        state = .loading(.custom(message))
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ScrollStitch-\(UUID().uuidString)")
-            .appendingPathExtension("pdf")
-
+            .appendingPathComponent("ScrollStitch-\(Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false).timeSeparator(.omitted)))")
+            .appendingPathExtension(ext)
+        let box = SendableImage(image: resultImage)
         do {
-            try PDFLongImageExporter().export(image: resultImage, to: url)
+            try await Task.detached(priority: .userInitiated) {
+                try write(box.image, url)
+            }.value
+            state = previous
             return ShareFile(url: url)
         } catch {
             state = .failure(.custom(error.localizedDescription))
@@ -305,4 +309,8 @@ private extension UIImage {
             draw(in: CGRect(origin: .zero, size: size))
         }
     }
+}
+
+private struct SendableImage: @unchecked Sendable {
+    let image: UIImage
 }
