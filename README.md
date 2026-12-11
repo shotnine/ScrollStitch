@@ -3,7 +3,7 @@
 This fork builds [autumncry/ScrollStitch](https://github.com/autumncry/ScrollStitch) into an IPA with [xtool](https://github.com/xtool-org/xtool), so it can be installed with AltStore or SideStore without a Mac.
 
 - **IPA:** see [Releases](https://github.com/shotnine/ScrollStitch/releases).
-- **AltStore / SideStore source:** `https://raw.githubusercontent.com/shotnine/ScrollStitch/main/altstore/source.json`
+- **AltStore / SideStore source:** `https://raw.githubusercontent.com/shotnine/altstore/main/source.json` (the shotnine source, with all of shotnine's apps), or for ScrollStitch on its own `https://raw.githubusercontent.com/shotnine/ScrollStitch/main/altstore/source.json`
 
 Changes from upstream: pick up to 100 screenshots (was 24), numbered in pick order; English is the default language (Chinese is still in Settings).
 
